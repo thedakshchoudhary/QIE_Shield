@@ -1,0 +1,29 @@
+{
+  "deployedAt": "2025-12-30T15:00:25.353Z",
+  "chainId": 1983,
+  "blockNumber": 3555572,
+  "deployer": "0xfC1BAb6d94650B4f879A2D49ba2582694354b20F",
+  "contracts": {
+    "QIEID": {
+      "address": "0x8cFb425f2632C15e1d89a29046D2A658B32004f4",
+      "txHash": "0xe45d2588107f5b33577ddf453a873bdd8093deca35d5951882ffdf789b2c4130"
+    },
+    "QIEShield": {
+      "address": "0x2A13ce7C2CaB0779089EbbFbd5342fd06E0e4277",
+      "txHash": "0xf6e71ff8347dc1d238c5b349295c52226f25d080b01c830713458324b8ea5a26"
+    },
+    "QIEBadge": {
+      "address": "0xC224ab997a4271d38DFc2524e24F97E668C01e54",
+      "txHash": "0xe43ed04b4ecf9b215afa9f1021c9ada63a71ea820f7a289b117661676dc01b5b"
+    }
+  },
+  "config": {
+    "oracleAddress": "0xb1D6627DBa4a801Dc4Da031bf7A7AC409FA2fD59",
+    "validatorAttestors": [
+      "0xda8aF241098223B6a76C43B09AcE14BE7b76aDf6",
+      "0x5AD4536e8C8BBc45D2bFF6f3bEE751d3C4667e53",
+      "0xCfE70499E43eA07F70224091566C31e1e63396b0"
+    ],
+    "validatorThreshold": 2
+  }
+}

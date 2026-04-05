@@ -1,0 +1,1 @@
+export { useQIEShield } from "./useQIEShield";

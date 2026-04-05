@@ -1,0 +1,168 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// User profile cached from blockchain
+model User {
+  id              String   @id @default(cuid())
+  address         String   @unique
+  qieIdTokenId    String?
+  trustScore      Int      @default(0)
+  
+  // Score breakdown
+  baseScore       Int      @default(0)
+  githubScore     Int      @default(0)
+  twitterScore    Int      @default(0)
+  discordScore    Int      @default(0)
+  walletAgeScore  Int      @default(0)
+  defiScore       Int      @default(0)
+  
+  // Status
+  isBlacklisted   Boolean  @default(false)
+  blacklistReason String?
+  
+  // Timestamps
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  lastSyncedAt    DateTime?
+  
+  // Relations
+  verifications   Verification[]
+  badges          Badge[]
+  
+  @@index([address])
+  @@index([trustScore])
+}
+
+// Verification records
+model Verification {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  platform        String   // github, twitter, discord
+  accountId       String
+  accountAge      Int      // days
+  followers       Int      @default(0)
+  
+  // Verification details
+  verified        Boolean  @default(false)
+  verifiedAt      DateTime?
+  txHash          String?
+  
+  // Oracle signature data
+  nonce           String?
+  signature       String?
+  oracleAddress   String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@unique([userId, platform])
+  @@index([platform])
+  @@index([verified])
+}
+
+// Badge records
+model Badge {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  tokenId         String   @unique
+  badgeTypeId     Int
+  platform        String?  // Optional: which platform triggered the badge
+  
+  earnedAt        DateTime @default(now())
+  txHash          String?
+  
+  @@index([userId])
+  @@index([badgeTypeId])
+}
+
+// Badge type definitions (mirrors on-chain data)
+model BadgeType {
+  id              Int      @id
+  name            String
+  description     String
+  imageUri        String
+  requiredScore   Int
+  active          Boolean  @default(true)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// Oracle verification logs
+model OracleLog {
+  id              String   @id @default(cuid())
+  userAddress     String
+  platform        String
+  action          String   // verify, score_update, etc.
+  
+  requestData     Json?
+  responseData    Json?
+  signature       String?
+  
+  success         Boolean
+  errorMessage    String?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([userAddress])
+  @@index([platform])
+  @@index([createdAt])
+}
+
+// Event sync tracking
+model SyncState {
+  id              String   @id @default(cuid())
+  contract        String   @unique // QIEID, QIEShield, QIEBadge
+  lastBlockNumber BigInt
+  lastSyncedAt    DateTime @default(now())
+  
+  @@index([contract])
+}
+
+// API rate limiting
+model RateLimit {
+  id              String   @id @default(cuid())
+  identifier      String   // IP or address
+  endpoint        String
+  count           Int      @default(0)
+  windowStart     DateTime @default(now())
+  
+  @@unique([identifier, endpoint])
+  @@index([identifier])
+  @@index([windowStart])
+}
+
+// Ephemeral OAuth + attestation sessions (prevents leaking access tokens in URLs)
+model VerificationSession {
+  state           String   @id
+  address         String
+  platform        String
+  createdAt       DateTime @default(now())
+  expiresAt       DateTime
+  consumedAt      DateTime?
+
+  // OAuth helpers (e.g., Twitter OAuth2 PKCE)
+  pkceVerifier    String?
+
+  // Stored after callback completes
+  attestation     Json?
+  signatures      Json?
+
+  @@index([address])
+  @@index([platform])
+  @@index([expiresAt])
+}

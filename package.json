@@ -1,0 +1,51 @@
+{
+  "name": "qie-shield",
+  "version": "1.0.0",
+  "description": "The Dynamic Trust Layer for QIE Blockchain",
+  "private": true,
+  "scripts": {
+    "postinstall": "node -e \"if(!process.env.SKIP_PRISMA_GENERATE){require('child_process').execSync('prisma generate',{stdio:'inherit'});}else{console.log('Skipping prisma generate (SKIP_PRISMA_GENERATE=1)');}\"",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:testnet": "hardhat run scripts/deploy.ts --network qieTestnet",
+    "deploy:mainnet": "hardhat run scripts/deploy.ts --network qieMainnet",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.1",
+    "@prisma/client": "^5.7.1",
+    "@rainbow-me/rainbowkit": "^2.0.0",
+    "@tanstack/react-query": "^5.17.0",
+    "ethers": "^6.9.2",
+    "framer-motion": "^10.18.0",
+    "next": "14.0.4",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-hot-toast": "^2.4.1",
+    "react-icons": "^5.0.1",
+    "viem": "^2.5.0",
+    "wagmi": "^2.5.0",
+    "zustand": "^4.4.7"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "@types/node": "^20.10.6",
+    "@types/react": "^18.2.46",
+    "@types/react-dom": "^18.2.18",
+    "autoprefixer": "^10.4.16",
+    "dotenv": "^16.3.1",
+    "eslint": "^8.56.0",
+    "eslint-config-next": "14.0.4",
+    "hardhat": "^2.19.4",
+    "postcss": "^8.4.33",
+    "prisma": "^5.7.1",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5.3.3"
+  }
+}
